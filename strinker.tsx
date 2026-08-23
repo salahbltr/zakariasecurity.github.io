@@ -306,6 +306,13 @@ export default function Strinker(props: MyComponentProps) {
                     .zk-hero-img { height: 300px; }
                     .zk-nav { display: none; }
                 }
+                @media (max-width: 600px) {
+                    .zk-header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+                    .zk-brand { min-width: 0; }
+                    .zk-brand-name { min-width: 0; overflow-wrap: anywhere; }
+                    .zk-theme-toggle { padding: 9px 10px; font-size: .78rem; }
+                    .zk-header-inner > .zk-cta { grid-column: 1 / -1; width: 100%; }
+                }
                 @media (prefers-reduced-motion: reduce) {}
             `}</style>
 
