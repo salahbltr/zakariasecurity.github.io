@@ -18,6 +18,10 @@ interface MyComponentProps {
     style?: React.CSSProperties
 }
 
+const dvrImage = new URL("./public/dvr-nvr-xvr.jpg.png", import.meta.url).href
+const presentationVideo = new URL("./public/presentation-security.mp4.mp4", import.meta.url).href
+const logoImage = new URL("./public/zakaria-security-logo.png.png", import.meta.url).href
+
 function Icon({
     children,
     label,
@@ -74,7 +78,7 @@ export default function Strinker(props: MyComponentProps) {
         phone = "+212 630315029",
         whatsappNumber = "+212 630315029",
         facebookUrl = "https://web.facebook.com/profile.php?id=61593827332117",
-        logoUrl = "https://framerusercontent.com/images/SxBBQpGnUUVwAwwSByGsJ3VvQz8.png?width=1254&height=1254&kb=2002",
+        logoUrl = logoImage,
         style,
     } = props
 
@@ -95,7 +99,8 @@ export default function Strinker(props: MyComponentProps) {
     const prefersReducedMotion = useReducedMotion()
     const canAnimate = !prefersReducedMotion
 
-    const [submitted, setSubmitted] = React.useState(false)
+    const [submissionStatus, setSubmissionStatus] = React.useState<"idle" | "sending" | "success" | "error">("idle")
+    const [isDarkMode, setIsDarkMode] = React.useState(true)
 
     const normalizedPhone = React.useMemo(
         () => phone.replace(/[^\d+]/g, ""),
@@ -123,28 +128,76 @@ export default function Strinker(props: MyComponentProps) {
     )
 
     const onSubmit = React.useCallback(
-        (event: React.FormEvent<HTMLFormElement>) => {
+        async (event: React.FormEvent<HTMLFormElement>) => {
             event.preventDefault()
-            React.startTransition(() => setSubmitted(true))
-            event.currentTarget.reset()
+            const form = event.currentTarget
+            setSubmissionStatus("sending")
+
+            try {
+                const formData = new FormData(form)
+                formData.set("_subject", `Demande de devis - ${formData.get("nom") || companyName}`)
+                formData.set("_template", "table")
+                formData.set("_captcha", "false")
+                formData.set("_cc", "bellitirsalaheddine@gmail.com")
+                formData.set("_replyto", String(formData.get("email") || ""))
+
+                const response = await fetch("https://formsubmit.co/ajax/zakarof90@gmail.com", {
+                    method: "POST",
+                    body: formData,
+                    headers: { Accept: "application/json" },
+                })
+
+                if (!response.ok) throw new Error("Form submission failed")
+                React.startTransition(() => setSubmissionStatus("success"))
+                form.reset()
+            } catch {
+                setSubmissionStatus("error")
+            }
         },
-        []
+        [companyName]
     )
 
     const services = React.useMemo(
         () => [
-            "Installation de caméras de surveillance",
-            "DVR / NVR / XVR",
-            "Accès à distance sur téléphone",
-            "Maintenance et dépannage",
-            "Réseau IP et PoE",
-            "Audit de sécurité",
+            {
+                title: "Installation de caméras de surveillance",
+                image: "https://images.unsplash.com/photo-1496368077930-c1e31b4e5b44?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=90&w=900",
+                alt: "Caméra de surveillance professionnelle installée sur une façade",
+            },
+            {
+                title: "DVR / NVR / XVR",
+                image: dvrImage,
+                alt: "Équipements DVR, NVR et XVR professionnels pour la vidéosurveillance",
+            },
+            {
+                title: "Accès à distance sur téléphone",
+                image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=900&q=90",
+                alt: "Téléphone professionnel utilisé pour la surveillance à distance",
+            },
+            {
+                title: "Maintenance et dépannage",
+                image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=90",
+                alt: "Technicien professionnel réalisant une intervention de maintenance",
+            },
+            {
+                title: "Réseau IP et PoE",
+                image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=90",
+                alt: "Baie réseau professionnelle avec câblage structuré",
+            },
+            {
+                title: "Audit de sécurité",
+                image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=90",
+                alt: "Documents professionnels de planification d'un audit de sécurité",
+            },
         ],
         []
     )
 
     return (
-        <main className="zk-page" style={{ ...style, position: "relative", width: "100%" }}>
+        <main
+            className={`zk-page ${isDarkMode ? "zk-theme-dark" : "zk-theme-light"}`}
+            style={{ ...style, position: "relative", width: "100%" }}
+        >
             <style>{`
                 .zk-page { color: #eaf4ff; background: #071226; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow: hidden; }
                 .zk-page * { box-sizing: border-box; }
@@ -155,6 +208,8 @@ export default function Strinker(props: MyComponentProps) {
                 .zk-wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; position: relative; }
                 .zk-header { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px); background: rgba(7,18,38,.88); border-bottom: 1px solid #173055; }
                 .zk-header-inner { display: flex; gap: 18px; align-items: center; justify-content: space-between; min-height: 72px; }
+                .zk-theme-toggle { padding: 9px 12px; border: 1px solid #2c5f97; border-radius: 10px; background: transparent; color: #e8f4ff; cursor: pointer; font: inherit; font-size: .86rem; font-weight: 600; white-space: nowrap; }
+                .zk-theme-toggle:hover { border-color: #7ee7ff; color: #7ee7ff; }
                 .zk-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
                 .zk-logo { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid #24508a; background: #0a1b37; }
                 .zk-brand-name { margin: 0; font-size: 1.05rem; line-height: 1.1; color: #fff; }
@@ -191,6 +246,7 @@ export default function Strinker(props: MyComponentProps) {
                 .zk-card { background: #0a1d37; border: 1px solid #1e3e66; border-radius: 14px; padding: 16px; }
                 .zk-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #f0f8ff; }
                 .zk-card p { margin: 0; color: #bed4ec; line-height: 1.55; font-size: .95rem; }
+                .zk-service-image { display: block; width: 100%; height: 150px; object-fit: cover; border-radius: 10px; margin: -2px 0 14px; border: 1px solid #274d7b; }
                 .zk-icon { width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; background: #0e2b4c; border: 1px solid #2a5d93; }
                 .zk-icon svg { width: 18px; height: 18px; fill: none; stroke: #7ee7ff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
                 .zk-wa-icon { width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0; background: #16c76d; border: 1px solid #43e48f; flex-shrink: 0; }
@@ -211,15 +267,33 @@ export default function Strinker(props: MyComponentProps) {
                 .zk-submit { padding: 11px 15px; background: #0dc5df; color: #08232c; cursor: pointer; width: 100%; }
                 .zk-submit:hover { background: #31d8ef; }
                 .zk-form .zk-note { margin: 10px 0 0; color: #92f4b4; font-size: .92rem; }
+                .zk-form .zk-error { margin: 10px 0 0; color: #ff9d9d; font-size: .92rem; }
                 .zk-links { display: grid; gap: 10px; }
                 .zk-link-card { display: block; text-decoration: none; color: #e8f4ff; background: #0a1d37; border: 1px solid #1c466f; border-radius: 12px; padding: 12px; }
                 .zk-link-card:hover { border-color: #7ee7ff; color: #7ee7ff; }
+                .zk-link-card > .zk-icon, .zk-link-card > .zk-wa-icon, .zk-link-card > .zk-fb-icon { margin-right: 10px; vertical-align: middle; }
                 .zk-dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
                 .zk-dash-thumb { margin: 0; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #2f5f93; }
                 .zk-dash-thumb img { width: 100%; height: 62px; object-fit: cover; display: block; }
                 .zk-dash-overlay { position: absolute; inset: auto 6px 6px 6px; background: rgba(6, 18, 33, 0.72); border: 1px solid rgba(126, 231, 255, 0.35); border-radius: 6px; font-size: .66rem; color: #dff6ff; padding: 2px 6px; line-height: 1.2; }
                 .zk-footer { padding: 26px 0 34px; border-top: 1px solid #173055; margin-top: 28px; color: #c6dbf1; }
                 .zk-footer p { margin: 5px 0; font-size: .9rem; }
+                .zk-theme-light { color: #17283d; background: #f4f8fc; }
+                .zk-theme-light .zk-bg-grid { background-image: linear-gradient(rgba(83, 119, 151, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(83, 119, 151, 0.12) 1px, transparent 1px); }
+                .zk-theme-light .zk-header { background: rgba(244, 248, 252, .92); border-bottom-color: #c7d7e6; }
+                .zk-theme-light .zk-brand-name, .zk-theme-light h1, .zk-theme-light .zk-section h2, .zk-theme-light .zk-card h3 { color: #132238; }
+                .zk-theme-light .zk-nav a, .zk-theme-light .zk-lead, .zk-theme-light .zk-section-intro, .zk-theme-light .zk-card p, .zk-theme-light .zk-caption, .zk-theme-light .zk-footer { color: #40566d; }
+                .zk-theme-light .zk-cta-secondary { border-color: #8ca9c2; color: #183149; }
+                .zk-theme-light .zk-pill, .zk-theme-light .zk-card, .zk-theme-light .zk-link-card { background: #fff; border-color: #c2d3e1; color: #1d334a; }
+                .zk-theme-light .zk-pill, .zk-theme-light .zk-proof li { color: #40566d; }
+                .zk-theme-light .zk-visual-card { background: #fff; border-color: #c2d3e1; box-shadow: 0 20px 45px rgba(39, 70, 96, .14); }
+                .zk-theme-light .zk-preview { border-top-color: #d5e1eb; }
+                .zk-theme-light .zk-proof li { background: #f4f8fc; border-color: #c2d3e1; }
+                .zk-theme-light .zk-form input, .zk-theme-light .zk-form textarea, .zk-theme-light .zk-form select { background: #fff; color: #17283d; border-color: #9db5c9; }
+                .zk-theme-light .zk-form label { color: #40566d; }
+                .zk-theme-light .zk-theme-toggle { border-color: #8ca9c2; color: #183149; }
+                .zk-theme-light .zk-footer { border-top-color: #c7d7e6; }
+                .zk-theme-light .zk-video-wrap { background: #e8f0f6; border-color: #9db5c9; }
                 .zk-float-wa { position: fixed; right: 18px; bottom: 18px; z-index: 60; border-radius: 999px; width: 58px; height: 58px; display: inline-flex; align-items: center; justify-content: center; background: #11d778; color: #fff; border: 2px solid #8cffbf; box-shadow: 0 12px 34px rgba(2,10,20,.4); }
                 .zk-float-wa .zk-wa-icon { width: 34px; height: 34px; background: transparent; border: 0; }
                 .zk-float-wa .zk-wa-icon svg { width: 30px; height: 30px; fill: currentColor; }
@@ -254,6 +328,14 @@ export default function Strinker(props: MyComponentProps) {
                         <a href="#apropos">À propos</a>
                         <a href="#contact">Contact</a>
                     </nav>
+                    <button
+                        className="zk-theme-toggle"
+                        type="button"
+                        onClick={() => setIsDarkMode((current) => !current)}
+                        aria-label={isDarkMode ? "Activer le mode clair" : "Activer le mode sombre"}
+                    >
+                        {isDarkMode ? "☀ Mode clair" : "☾ Mode sombre"}
+                    </button>
                     <a className="zk-cta" href={whatsappHref} target="_blank" rel="noreferrer">
                         <WhatsAppIcon label="WhatsApp" />
                         WhatsApp
@@ -326,13 +408,15 @@ export default function Strinker(props: MyComponentProps) {
                         </div>
                         <div className="zk-preview" aria-label="Présentation vidéo Zakaria Security">
                             <div className="zk-video-wrap">
-                                <iframe
+                                <video
                                     className="zk-video-frame"
-                                    src="https://www.youtube-nocookie.com/embed/V3QMrftx3cQ"
+                                    src={presentationVideo}
                                     title="Présentation vidéo Zakaria Security"
-                                    loading="lazy"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
+                                    autoPlay
+                                    muted
+                                    loop
+                                    playsInline
+                                    controls
                                 />
                             </div>
                         </div>
@@ -348,9 +432,9 @@ export default function Strinker(props: MyComponentProps) {
                         vidéoprotection performants, fiables et faciles à maintenir.
                     </p>
                     <div className="zk-grid-3">
-                        {services.map((title, i) => (
+                        {services.map((service, i) => (
                             <motion.article
-                                key={title}
+                                key={service.title}
                                 className="zk-card"
                                 initial={canAnimate ? { opacity: 0, y: 14 } : false}
                                 animate={
@@ -361,6 +445,12 @@ export default function Strinker(props: MyComponentProps) {
                                 transition={{ duration: 0.35, delay: canAnimate ? i * 0.04 : 0 }}
                                 whileHover={canAnimate ? { y: -3 } : undefined}
                             >
+                                <img
+                                    className="zk-service-image"
+                                    src={service.image}
+                                    alt={service.alt}
+                                    loading="lazy"
+                                />
                                 <Icon
                                     label={
                                         i === 0
@@ -389,7 +479,7 @@ export default function Strinker(props: MyComponentProps) {
                                     {i === 4 && <path d="M3 7h18M6 12h12M9 17h6" />}
                                     {i === 5 && <path d="M12 3 5 6v6c0 4 2.8 7.3 7 9 4.2-1.7 7-5 7-9V6z" />}
                                 </Icon>
-                                <h3>{title}</h3>
+                                <h3>{service.title}</h3>
                                 <p>
                                     Déploiement structuré, matériel adapté et accompagnement clair
                                     pour sécuriser durablement vos espaces.
@@ -552,6 +642,24 @@ export default function Strinker(props: MyComponentProps) {
                                 Installation structurée pour site professionnel.
                             </figcaption>
                         </motion.figure>
+                        <motion.figure
+                            style={{ margin: 0 }}
+                            initial={canAnimate ? { opacity: 0, y: 12 } : false}
+                            animate={
+                                canAnimate && galleryInView
+                                    ? { opacity: 1, y: 0 }
+                                    : { opacity: 1, y: 0 }
+                            }
+                            transition={{ duration: 0.35, delay: canAnimate ? 0.18 : 0 }}
+                        >
+                            <img
+                                src="https://images.unsplash.com/photo-1621886943381-cb97cc18b17a?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=90&w=1200"
+                                alt="Technicien professionnel installant une caméra de sécurité"
+                            />
+                            <figcaption className="zk-caption">
+                                Installation professionnelle et contrôle du matériel.
+                            </figcaption>
+                        </motion.figure>
                     </div>
                 </div>
             </section>
@@ -638,12 +746,18 @@ export default function Strinker(props: MyComponentProps) {
                                 <textarea id="zk-message" name="message" required />
                             </div>
                             <button className="zk-submit" type="submit">
-                                Envoyer ma demande de devis
+                                {submissionStatus === "sending" ? "Envoi en cours..." : "Envoyer ma demande de devis"}
                             </button>
-                            {submitted && (
+                            {submissionStatus === "success" && (
                                 <p className="zk-note" role="status" aria-live="polite">
                                     Merci, votre demande a bien été envoyée. Nous vous recontacterons
-                                    rapidement.
+                                    rapidement par e-mail ou par téléphone.
+                                </p>
+                            )}
+                            {submissionStatus === "error" && (
+                                <p className="zk-error" role="alert">
+                                    L’envoi a échoué. Vérifiez votre connexion ou contactez-nous
+                                    directement par WhatsApp.
                                 </p>
                             )}
                         </motion.form>
@@ -661,6 +775,7 @@ export default function Strinker(props: MyComponentProps) {
                                 <p style={{ margin: "6px 0 0" }}>Obtenir un devis rapide</p>
                             </a>
                             <a className="zk-link-card" href={facebookUrl} target="_blank" rel="noreferrer">
+                                <FacebookIcon label="Facebook" />
                                 <strong>Facebook</strong>
                                 <p style={{ margin: "6px 0 0" }}>Suivez nos actualités et réalisations</p>
                             </a>
@@ -739,7 +854,6 @@ addPropertyControls(Strinker, {
     logoUrl: {
         type: ControlType.String,
         title: "Logo URL",
-        defaultValue:
-            "https://framerusercontent.com/images/SxBBQpGnUUVwAwwSByGsJ3VvQz8.png?width=1254&height=1254&kb=2002",
+        defaultValue: logoImage,
     },
 })
